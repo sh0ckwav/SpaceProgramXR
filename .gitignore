@@ -22,3 +22,6 @@ obj/
 .DS_Store
 .idea/
 crashlytics-build.properties
+
+# PICO proprietary package, fetched + patched by Patches/setup-spatialadapter.sh
+Packages/com.bytedance.pico.spatialadapter/

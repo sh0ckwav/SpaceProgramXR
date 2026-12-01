@@ -1,0 +1,58 @@
+--- a/Exporter/Editor/Exporter/SpatialAdapterPrefabExporter.cs
++++ b/Exporter/Editor/Exporter/SpatialAdapterPrefabExporter.cs
+@@ -39,7 +39,11 @@
+                 idComponent = prefab.AddComponent<PrefabId>();
+             }
+ 
++#if UNITY_6000_6_OR_NEWER
++            idComponent.PrefabIdentifier = prefab.GetEntityId().GetHashCode();
++#else
+             idComponent.PrefabIdentifier = prefab.GetInstanceID();
++#endif
+ 
+             if (prefab.GetComponent<SpatialAdapterGameObjectTracker>() == null)
+             {
+--- a/Exporter/Editor/Exporter/SpatialAdapterShaderGraphExporter.cs
++++ b/Exporter/Editor/Exporter/SpatialAdapterShaderGraphExporter.cs
+@@ -31,7 +31,11 @@
+                 return true;
+             }
+ 
++#if UNITY_6000_6_OR_NEWER
++            int shaderId = shader.GetEntityId().GetHashCode();
++#else
+             int shaderId = shader.GetInstanceID();
++#endif
+             AddExportedPath(shaderId, exportedPath);
+             
+             if (!isAssetDirty)
+--- a/Exporter/Editor/Settings/SpatialAdapterRuntimeSettings.cs
++++ b/Exporter/Editor/Settings/SpatialAdapterRuntimeSettings.cs
+@@ -141,7 +141,11 @@
+ 
+             if (property != null && property.propertyType == SerializedPropertyType.ObjectReference)
+             {
++                #if UNITY_6000_6_OR_NEWER
++                return property.objectReferenceValue == null && property.objectReferenceEntityIdValue != EntityId.None;
++#else
+                 return property.objectReferenceValue == null && property.objectReferenceInstanceIDValue != 0;
++#endif
+             }
+ 
+             return false;
+@@ -158,9 +162,15 @@
+             }
+ 
+             // Broken: managed reference resolves to null but instance id is non-zero.
++#if UNITY_6000_6_OR_NEWER
++            if (property.objectReferenceValue == null && property.objectReferenceEntityIdValue != EntityId.None)
++            {
++                property.objectReferenceEntityIdValue = EntityId.None;
++#else
+             if (property.objectReferenceValue == null && property.objectReferenceInstanceIDValue != 0)
+             {
+                 property.objectReferenceInstanceIDValue = 0;
++#endif
+                 serializedObject.ApplyModifiedPropertiesWithoutUndo();
+             }
+         }
